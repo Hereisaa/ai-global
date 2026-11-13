@@ -86,6 +86,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s setup -p 'test_*.py'
 | 跨專案、關於制度本身（規則沒擋住錯誤、規則寫錯、對照表過時、模板缺欄位） | 兩處都寫：最終回覆加一段「制度教訓候選」；並在當前專案的 auto-memory 存一個檔名以 `harness-lesson-` 開頭的記憶，內文用 [45-lessons.md](45-lessons.md) 的條目格式 | 同上。此時不改制度檔 |
 | 沒有 auto-memory 的工具（例如 Codex） | 只在最終回覆加「制度教訓候選」 | 主對話 |
 
+制度維護 session 不走上表：直接把教訓寫進 [45-lessons.md](45-lessons.md)，不另外寫記憶。
+
 使用者糾正你的做法，而且同樣的情況會再出現時，算符合條件，照上表記。任務正常收尾、沒有踩坑時，不必為了收尾而寫記憶。
 
 制度維護 session 的收件與畢業：
