@@ -1,7 +1,7 @@
 # 30 — 派工 prompt 模板
 
 > 用法：選一個模板，把每個 `【】` 換成實際內容；不適用的行整行刪掉，不要留空的 `【】`。送出前檢查三件套都在：目標與動機、驗收條件、回報格式。規則本身在 [10-dispatch.md](10-dispatch.md)，授權與風險在 [20-judgment.md](20-judgment.md)。
-> 每個模板上方的「Agent 參數」照抄到 `Agent` 工具的對應欄位。寫「不傳」的就不要傳，讓 agent 檔頭的設定生效。
+> 每個模板上方的「Agent 參數」照抄到 `Agent` 工具的對應欄位。寫「不傳」的就不要傳，讓 agent 檔頭的設定生效。`description` 欄必填，寫 3 到 5 個字的任務名稱。
 > 模板裡的「長產物路徑」填當次 session 的 scratchpad 目錄或專案指定的位置；唯讀 agent 不能寫檔，這一行對它們刪掉。
 
 ## 1. 搜尋（找位置、盤點用法）
@@ -26,7 +26,7 @@ Agent 參數：`subagent_type: "Explore"`；關鍵字定位傳 `model: "haiku"`�
 
 ## 2. 實作（新功能、修 bug、補測試）
 
-Agent 參數：`subagent_type: "coder"`；`model` 與 `effort` 不傳。畫面與樣式改用 `subagent_type: "designer"`，同樣不傳。
+Agent 參數：`subagent_type: "coder"`；`model` 與 `effort` 不傳。畫面與樣式改用 `subagent_type: "designer"`，同樣不傳。長篇文件的撰寫或改寫用 `subagent_type: "general-purpose"`，`model: "sonnet"`，`effort: "medium"`，並把驗收條件第 2、3 條換成文件的檢查（路徑與連結存在、沒有殘留佔位符）。
 
 ```text
 目標與動機：【要達成的行為】，因為【使用者的需求或要解決的問題】。
@@ -92,7 +92,7 @@ Agent 參數：`subagent_type: "general-purpose"`，`model: "sonnet"`，`effort:
 1. 【必答問題一】
 2. 【必答問題二】
 3. 【需要排除或確認的可能性】
-限制：唯讀。優先用官方文件與原始來源；論壇與部落格只能當輔助，並標明。
+限制：不修改專案檔案，只可以寫入下面指定的長產物路徑。優先用官方文件與原始來源；論壇與部落格只能當輔助，並標明。
 回報格式：
 - 第一段是結論與你的建議。
 - 每個影響結論的主張附來源 URL 或「檔案:行號」。
@@ -109,6 +109,8 @@ Agent 參數依對象選一個，`model` 與 `effort` 都不傳：
 - 逐條驗收、讀回檔案、實跑測試 → `subagent_type: "verifier"`
 - 讀 diff 找邏輯錯誤 → `subagent_type: "code-reviewer"`
 - 看畫面與截圖 → `subagent_type: "design-reviewer"`
+
+例外：這次的執行者被升級到比驗收者檔頭更高的模型時，加傳 `model`，傳執行者那一級（[10-dispatch.md](10-dispatch.md) 第 3 節最後一條）。
 
 只給下列內容。不要附實作過程、實作者的自評，或「應該沒問題」之類的話。
 

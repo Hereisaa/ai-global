@@ -74,14 +74,18 @@ ai-global/
 ├── governance/
 │   ├── README.md                     工作規則索引
 │   ├── USER-GUIDE.md                 給使用者的說明
-│   ├── 10-dispatch.md                委派與獨立審查
+│   ├── 00-diagnosis.md               制度在防什麼：病灶與量測數字
+│   ├── 10-dispatch.md                派工觸發表、模型對照表、升降級與驗收
 │   ├── 20-judgment.md                授權、風險與完成判斷
-│   ├── 30-templates.md               派工與審查模板
-│   ├── 40-maintenance.md             設定與規則維護
+│   ├── 25-rubrics.md                 拿不準時的逐條判準與正反例
+│   ├── 30-templates.md               填空式派工模板
+│   ├── 40-maintenance.md             變更分級、檢查、教訓回寫與量測
+│   ├── 45-lessons.md                 教訓收件匣
 │   ├── 50-safety.md                  工作檔案、秘密與對外操作
 │   ├── 60-project-bootstrap.md       新專案與文件慣例
 │   ├── 70-behavior-contract.md       工作與溝通方式
-│   └── 80-engineering.md             工程原則與交付
+│   ├── 80-engineering.md             工程原則與交付
+│   └── 90-letter.md                  給未來 session 的信與未完成交接
 ├── manifest/
 │   ├── skills.json                   基本／選配能力清單
 │   ├── settings.json                 共用設定與 hook 掛載參考
@@ -93,6 +97,7 @@ ai-global/
 │   ├── capabilities_tui.py           終端互動選單
 │   ├── installers.py                 指定能力的安裝處理
 │   ├── govcheck.py                   規則、路由與連結檢查
+│   ├── harness_stats.py              從 session 紀錄統計派工、讀檔與驗收行為（唯讀）
 │   ├── requirements-tui.txt          互動選單依賴
 │   └── test_*.py                     腳本與 hook 測試
 └── docs/
@@ -161,6 +166,7 @@ python setup\align.py
 | `govcheck` | 改了 router／憲法後檢查格式與連結 | `/ai-global govcheck` | `python setup/govcheck.py` |
 | `capabilities` | 看有哪些能力、開了沒；開關某一項 | `/ai-global capabilities` | `python setup/capabilities.py list` |
 | `evolve` | 工具改版後，看 harness 哪裡過時（只產報告） | `/ai-global evolve` | —（只有 skill 版） |
+| `stats` | 量測制度有沒有被遵守（只讀 session 紀錄，只輸出統計數字） | `/ai-global stats` | `python setup/harness_stats.py --days 30` |
 
 差別只有一個：終端會開互動選單讓你選；Claude Code 沒有 TTY，改在對話裡問你。`/ai-global` 後面講白話也行（「幫我同步」「列一下能力」）。Codex 沒有這個 skill，直接跑腳本。
 
@@ -251,6 +257,14 @@ python setup/govcheck.py [--local]
 ```
 
 檢查工具前綴、路由、連結與 manifest 格式。入口結構差異只提醒；來源超過 45 天未核對只提供資訊，工具升級或出現問題再按需 evolve。`--local` 多對帳本機部署副本。CI 在 push／PR 時於三個 OS 跑。
+
+### `harness_stats.py`
+
+```
+python setup/harness_stats.py [--days N] [--projects-dir DIR]
+```
+
+唯讀掃描 `~/.claude/projects/` 的 session 紀錄，只統計主對話：各主模型的派工比例、主對話用 Bash 讀檔與跑測試的次數、讀圖次數、派工 prompt 有寫驗收條件的比例、內建 agent 被指定成 opus 的次數、開過制度檔的 session 比例、壓縮次數與最大 context。不輸出任何 prompt、指令或檔案內容。基準數字與判讀方式在 [governance/00-diagnosis.md](governance/00-diagnosis.md)；制度維護前後各跑一次，數字沒改善的規則要換做法。這是行為的間接統計，不是對照實驗。
 
 ### 模型行為評測（eval）
 

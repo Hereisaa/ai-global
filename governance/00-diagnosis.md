@@ -21,7 +21,7 @@
 
 - 硬性觸發表：超過門檻就派 subagent，主對話只收結論。見 [10-dispatch.md](10-dispatch.md)「觸發表」，摘要在全域入口。
 - 主對話跑指令的輸出上限 50 行，超過就截斷或導檔。見 [10-dispatch.md](10-dispatch.md)「主對話的輸出紀律」。
-- 一個 session 一個主題；被壓縮兩次就寫交接檔、建議開新 session。見 [25-rubrics.md](25-rubrics.md) R9。這一項只有使用者能真正執行，所以也寫在 [USER-GUIDE.md](USER-GUIDE.md)。
+- 一個 session 一個主題；對話被壓縮過就寫交接、建議開新 session。見 [25-rubrics.md](25-rubrics.md) R9。這一項只有使用者能真正執行，所以也寫在 [USER-GUIDE.md](USER-GUIDE.md)。
 
 ### 2. 最容易失焦：關鍵規則放在沒人去讀的檔案裡
 

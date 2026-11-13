@@ -3,7 +3,7 @@
 > 外部參考路徑：本檔的 `../` 連結以 ai-global clone 的 `governance/` 為基準；部署副本請先從 `~/.ai-global/.deploy-state.json` 取得 `source_repo` 再解析。只在任務需要時讀取，不遞迴載入。
 
 > 本檔管「工作怎麼分、派給誰、用哪個模型、失敗怎麼升級、誰來驗」。授權與風險分級以 [20-judgment.md](20-judgment.md) 為準，安全以 [50-safety.md](50-safety.md) 為準。每個數字門檻對應 [00-diagnosis.md](00-diagnosis.md) 的量測，不是隨手訂的。
-> 讀者是主對話。你若是被派出的 subagent，只需要讀第 4 節「回報合約」。
+> 讀者是主對話。你若是被派出的 subagent：以派工訊息為準，本檔只有第 4 節「回報合約」與你有關；安全、工程等其他制度檔仍照全域入口的路由適用。
 
 ## 1. 開始前先查能力（一次就好）
 
@@ -18,18 +18,21 @@
 | 不知道東西在哪；要掃目錄樹；要盤點「哪些地方用到 X」 | `Explore` |
 | 估計要讀超過 3 個檔或超過 400 行才能回答 | `Explore`；需要整理歸納時用 `general-purpose` |
 | 查網頁、外部 API 文件、函式庫用法 | `general-purpose`；只讀一個已知網址且清單裡有 `web-fetch` 時用它 |
-| 寫或改程式，超過「2 個檔且合計 50 行」 | `coder` |
+| 寫或改程式，超過 2 個檔，或合計超過 50 行 | `coder` |
+| 長篇文件的撰寫或改寫，超過 2 個檔，或合計超過 50 行 | `general-purpose`，套 [30-templates.md](30-templates.md) 的實作模板 |
 | 同一種修改要套到 3 個以上的檔（改名、換 API、加欄位） | `coder`，做法見第 6 節「降級批次」 |
 | 版面、樣式、動畫、圖示的實作 | `designer` |
-| 同一任務要看第 3 張起的截圖或圖片 | `design-reviewer` |
+| 同一任務要看的截圖或圖片超過 2 張（多個寬度、多個方案的比較都算） | `design-reviewer`：把「看圖並比較」整件事交給它，你只收文字結論 |
 | 根因不明、架構取捨、方案比較、需要第二意見 | `deep-reasoner` |
 | 風險中級以上的產出要驗收 | `verifier`／`code-reviewer`／`design-reviewer`，見第 7 節 |
 
 自己做，不派：
 
 - 跟使用者對話、做決定、整合各 agent 的結果。這三件事不可外包。
-- 已知確切位置的小修：最多 2 個檔、合計最多 50 行、不需要先搜尋。檔數或行數任一超過就派。
+- 已知確切位置的小修：不超過 2 個檔，而且合計不超過 50 行，不需要先搜尋。檔數或行數任一項超過就派。
+- 讀制度檔、專案指令檔與 subagent 的回報。這些不計入「3 個檔或 400 行」的門檻。
 - git 操作（status、add、commit、建分支）與輸出很短的確認指令。
+- 一次 Grep 或 Glob 就能回答、而且結果不超過 50 行的定位。例如已經知道函式名，只是要列出哪些檔用到它。
 
 正例：使用者說「登入後偶爾跳回首頁，查原因」。你不知道相關程式在哪，根因也不明 → 先派 `Explore` 找出登入與導頁相關的檔案與行號，再把結果交給 `deep-reasoner` 分析根因。主對話全程沒有讀任何原始檔。
 
@@ -55,9 +58,9 @@ subagent 看不到你的對話，也看不到你的記憶（auto-memory）。記
 
 | 工作 | `subagent_type` | 傳 `model` | 傳 `effort` |
 |---|---|---|---|
-| 關鍵字定位、列檔案、機械式盤點 | `Explore` | `haiku` | `low` |
-| 要理解語意的搜尋、追呼叫鏈 | `Explore` | `sonnet` | `low` |
-| 網頁研究、文件整理、雜項多步驟 | `general-purpose` | `sonnet` | `medium` |
+| 你寫得出要搜尋的確切字串或檔名樣式 | `Explore` | `haiku` | `low` |
+| 只能用描述的（例如「處理登入後導頁的程式」），或要追呼叫鏈 | `Explore` | `sonnet` | `low` |
+| 網頁研究、文件整理與撰寫、雜項多步驟 | `general-purpose` | `sonnet` | `medium` |
 | 實作、修 bug、重構、補測試 | `coder` | 不傳（檔頭 opus） | 不傳（檔頭 low） |
 | 照樣板的批次套用（第 6 節） | `coder` | `sonnet` | `low` |
 | 畫面與樣式實作 | `designer` | 不傳（檔頭 sonnet） | 不傳（檔頭 high） |
@@ -68,12 +71,13 @@ subagent 看不到你的對話，也看不到你的記憶（auto-memory）。記
 
 使用規則：
 
-- 角色 agent（`coder`、`designer`、`code-reviewer`、`design-reviewer`、`verifier`、`deep-reasoner`）的模型與 effort 是使用者定在檔頭的。平常不傳參數；只有第 6 節的升降級才傳。
+- 角色 agent（`coder`、`designer`、`code-reviewer`、`design-reviewer`、`verifier`、`deep-reasoner`）的模型與 effort 是使用者定在檔頭的。平常不傳參數。只有兩種情況要傳：第 6 節的升降級；以及驗收者檔頭的模型低於這次的執行者時（見本節最後一條）。
 - 內建 agent（`Explore`、`general-purpose`）每次都照表顯式傳 `model` 與 `effort`。
-- 不要自創表上沒有的組合。特別是：不要把 `Explore` 或 `general-purpose` 指定成 `opus`。需要 opus 級的思考就改派 `deep-reasoner` 或 `coder`。
+- 不要自創表上沒有的組合。特別是：不要把 `Explore` 或 `general-purpose` 指定成 `opus`。內建 agent 最高升到 `sonnet`；還不夠就改派角色 agent（搜尋方向與分析 → `deep-reasoner`，實作 → `coder`）。
+- `Agent` 工具的 `description` 欄是必填，寫 3 到 5 個字的任務名稱即可。
 - `fable` 只用在第 6 節升級路徑的最後一階。先確認 `model` 選項裡有它；呼叫回報模型不可用時，直接走下一個選項，不重試。
 - 專案自己的 `.claude/agents/` 有同名 agent 時，以專案版為準。
-- 驗收者的模型檔次不得低於執行者（haiku ＜ sonnet ＜ opus ＜ fable）。
+- 驗收者的模型檔次不得低於執行者（haiku ＜ sonnet ＜ opus ＜ fable）。驗收者檔頭的模型比執行者低時，派驗收要加傳 `model`，傳執行者那一級。例：`designer` 被升到 opus，派 `design-reviewer` 就傳 `model: "opus"`；`coder` 被升到 fable，派 `verifier` 就傳 `model: "fable"`。
 
 ## 4. 回報合約（貼進每則派工）
 
@@ -86,7 +90,7 @@ subagent 的回報只包含：
 
 限制：全文 500 字內。超過 50 行的產物（報告、清單、diff）寫到派工指定的路徑，回報只給路徑加三行摘要。不貼整份檔案，不寫過程流水帳。
 
-唯讀 agent（`Explore`、`code-reviewer`、`design-reviewer`、`verifier`、`deep-reasoner`）不能寫檔：發現太多時只回最重要的前 10 項，並寫明「另有 N 項未列」。主對話需要時用 `SendMessage` 向同一個 agent 追問，不另開新 agent 從頭讀。
+唯讀 agent（`Explore`、`code-reviewer`、`design-reviewer`、`verifier`、`deep-reasoner`）不能寫檔：發現太多時只回最重要的前 10 項，並寫明「另有 N 項未列」。主對話需要時用 `SendMessage` 向同一個 agent 追問，不另開新 agent 從頭讀。`SendMessage` 對任何 agent 都可以用；它不在工具清單時，先用 `ToolSearch` 查詢 `select:SendMessage` 載入。
 
 主對話收到回報後的便宜檢查：從回報引用的 `檔案:行號` 抽 1 到 2 個，用 Read 加 `offset` 與 `limit` 看那幾行是否真的存在。引用不存在等於捏造，算一次失敗（第 6 節）。
 
@@ -101,7 +105,12 @@ subagent 的回報只包含：
 
 ### 什麼算「失敗一次」
 
-以下任一項成立，就算該次派工失敗：驗收條件有任何一條 FAIL｜回報引用的檔案或行號不存在｜回報沒照格式，以致無法驗收｜改了允許範圍以外的檔案｜宣稱跑過測試但沒有輸出證據。
+以下任一項成立，就算該次派工失敗：驗收條件有任何一條 FAIL｜回報引用的檔案或行號不存在｜回報沒照格式，以致無法驗收｜改了允許範圍以外的檔案｜宣稱跑過測試但拿不出輸出證據。
+
+兩個容易判錯的情況：
+
+- 回報缺證據：先用 `SendMessage` 向同一個 agent 要證據，這不算新的一次嘗試。它補得出來就不算失敗；補不出來，或你沒有 `SendMessage`，才算失敗一次。
+- 搜尋回報「沒找到」：這不是失敗，是一種答案。但執行者是 haiku 時，要改用 sonnet 再搜一次，兩次都沒找到才採信。
 
 ### 升級（每件事最多三次嘗試：首次，加上最多兩輪重試）
 
@@ -109,26 +118,25 @@ subagent 的回報只包含：
 |---|---|---|---|
 | haiku | 直接改 sonnet 重派，不給 haiku 第二次機會 | 帶失敗軌跡升 opus | 停，走下方「三次都失敗」 |
 | sonnet | 補上缺的資訊或縮小範圍，sonnet 再派一次 | 帶失敗軌跡升 opus | 停 |
-| opus | 補資訊並把 effort 升一級（low → medium → high）再派 | 派 `deep-reasoner`（`effort: "high"`）只做診斷，或改 `model: "fable"` | 停 |
+| opus | 補資訊並把 effort 升一級（low → medium → high）再派 | `model` 選項有 `fable`：同角色傳 `model: "fable"` 並附失敗軌跡。沒有 `fable`：派 `deep-reasoner`（`effort: "high"`）附失敗軌跡只做診斷，拿到診斷後直接走下方「三次都失敗」 | 停 |
 
 - 每一輪重試都必須改變至少一樣東西：模型、給的資訊、任務範圍或方法。什麼都沒變的重試不准送出。
 - 重試前先讀 [25-rubrics.md](25-rubrics.md) 的 R4。方向錯了，升級模型也沒用。
 - 「帶失敗軌跡」的意思是新派工必須附上：原派工 prompt、每次產出的位置、哪幾條驗收 FAIL 與證據、已經排除的假設。沒有軌跡，強模型會把同樣的錯再犯一次。模板在 [30-templates.md](30-templates.md)「升級派工」。
-- 升級方式：角色 agent 用同一個 `subagent_type` 加傳 `model` 或 `effort`；內建 agent 改傳更高一級的 `model`。
+- 升級方式：角色 agent 用同一個 `subagent_type` 加傳 `model` 或 `effort`。內建 agent 只能從 haiku 升到 sonnet；表中寫「升 opus」而執行者是內建 agent 時，改派角色 agent：搜尋方向與分析派 `deep-reasoner`，實作派 `coder`，它們的檔頭就是 opus。
 
-三次都失敗時不准第四次。依序選一項：
+三次都失敗時不准第四次。從第 1 項開始看，用第一個適用的：
 
-1. 把問題拆小，只針對最小的失敗點重新開始，新的子任務重新計數。
-2. 請使用者決定，附上三次嘗試的摘要與你的建議。
-3. 高風險判斷可以提議外部第二意見，見第 7 節。
+1. 失敗集中在一個可以單獨描述的小點（例如「只有時區轉換那個函式不對」）→ 把它拆成新的子任務重新派，新的子任務重新計數。
+2. 拆不出來，或拆過一次仍失敗 → 請使用者決定，附上三次嘗試的摘要與你的建議。這時可以一併提議外部第二意見（第 7 節）。
 
 ### 降級批次（解出模式之後）
 
 強模型或你自己已經正確做完第一件，剩下同型的重複工作：
 
 1. 把第一件寫成樣板：修改前後各一段範例、步驟、驗收指令。
-2. 用 `coder` 加 `model: "sonnet"`、`effort: "low"` 批次套用；簡單到可以逐字照抄的才用 `haiku`。
-3. 派 `verifier` 抽驗：至少 2 件，且不少於總件數的一成。任何一件 FAIL 就全數檢查，並把批次執行者升一級重做 FAIL 的部分。
+2. 用 `coder` 加 `model: "sonnet"`、`effort: "low"` 批次套用。只有修改可以寫成一句「把字串 A 換成字串 B」、不必看上下文決定時，才用 `haiku`。
+3. 派 `verifier` 抽驗：至少 2 件，且不少於總件數的一成。任何一件 FAIL：抽驗改成全數檢查；FAIL 的檔案算批次執行者失敗一次，照上方升級表重做。
 
 ## 7. 驗證不自驗
 
@@ -142,11 +150,11 @@ subagent 的回報只包含：
 
 給驗收者的內容：使用者的原始需求、驗收條件、產出位置（分支、檔案、diff 範圍）、怎麼跑。不給：實作過程、實作者的自評、「應該沒問題」之類的話。不要用 `subagent_type: "fork"` 做驗收，fork 會繼承你的整段對話，不是 fresh context。
 
-高風險判斷（架構選型、資料遷移、安全與權限、對外發布的內容、制度規則）擇一加做：
+高風險判斷（架構選型、資料遷移、安全與權限、對外發布的內容、制度規則）必須加做第二意見。第一份答案由你派的 `deep-reasoner`（方案與分析）或 `coder`（實作）產出，你負責比對、選擇與向使用者說明。做法三選一，預設用第一種：
 
-- **第二意見**：另派一個 `deep-reasoner`，只給題目，不給第一份答案，讓它獨立作答，再比對兩份的分歧。分歧點就是要再查證或請使用者決定的地方。
-- **多答案評審**：同一則訊息平行派 2 到 3 個 agent 各出一個方案，再派一個 `deep-reasoner` 依你事先寫好的評分準則選優並說明理由。準則要在看到方案之前寫好。
-- **外部第二意見**（要使用者當次同意，因為內容會送到另一家服務並消耗另一份額度）：`codex exec -s read-only --ephemeral -C <專案目錄> -o <輸出檔> "<題目>"`。這些參數已用 `codex exec --help` 確認存在（codex-cli 0.154.0），沒有實跑驗證過。本機 Codex 預設沙箱是全權限，所以 `-s read-only` 不可省略。
+- **第二意見**（預設）：另派一個 `deep-reasoner`，只給題目，不給第一份答案，讓它獨立作答，再比對兩份的分歧。分歧點就是要再查證或請使用者決定的地方。
+- **多答案評審**（題目是「從幾個方案裡選一個」時可以代替第一種）：同一則訊息平行派 2 到 3 個 agent 各出一個方案，再派一個 `deep-reasoner` 依你事先寫好的評分準則選優並說明理由。準則要在看到方案之前寫好。
+- **外部第二意見**（額外選項，不能代替前兩種；要使用者當次同意，因為內容會送到另一家服務並消耗另一份額度）：`codex exec -s read-only --ephemeral -C <專案目錄> -o <輸出檔> "<題目>"`。這些參數已用 `codex exec --help` 確認存在（codex-cli 0.154.0），沒有實跑驗證過。本機 Codex 預設沙箱是全權限，所以 `-s read-only` 不可省略。
 
 驗收結果的處理：
 
@@ -157,7 +165,7 @@ subagent 的回報只包含：
 
 ## 8. 主對話的輸出紀律
 
-- 跑指令前先估輸出。可能超過 50 行就加 `| tail -n 40`，或 `> <檔案> 2>&1` 之後用 Grep 找關鍵行。測試只需要看 exit code 與失敗的那幾行。
+- 跑指令前先估輸出。可能超過 50 行就導到檔案並印出 exit code：`<指令> > <檔案> 2>&1; echo "exit=$?"`，再用 Grep 或 `tail -n 40 <檔案>` 看關鍵行。不要寫成 `<指令> | tail`：管線的 exit code 是 `tail` 的，失敗的測試會被看成 0。測試只需要看 exit code 與失敗的那幾行。
 - 讀大檔用 Read 的 `offset` 與 `limit` 只讀需要的段落。
 - 不要讀 subagent 的原始輸出檔（完整對話紀錄）；等它的回報。
 - 需要保留的長內容寫進檔案，對話裡只留路徑與摘要。
