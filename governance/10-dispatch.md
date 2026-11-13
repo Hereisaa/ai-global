@@ -47,6 +47,8 @@
 
 另外必寫：允許修改的範圍、不得碰的範圍、有沒有 commit 與 push 的授權（預設都沒有）。派工不能擴大使用者給你的授權。模板在 [30-templates.md](30-templates.md)，直接填空。
 
+subagent 看不到你的對話，也看不到你的記憶（auto-memory）。記憶或對話裡與這次任務有關的使用者規則（命名、禁止寫的內容、測試指令、已做的決定），要貼進派工訊息的「已知資訊」欄；沒貼，它就不會遵守。
+
 ### 模型與 effort 對照表（Claude Code）
 
 2026-11-13 查證的環境事實：`Agent` 工具的 `model` 可傳 `haiku`、`sonnet`、`opus`、`fable`；`effort` 可傳 `low`、`medium`、`high`、`xhigh`、`max`。生效順序是「呼叫時傳的參數 ＞ agent 檔頭 ＞ 環境變數 `CLAUDE_CODE_SUBAGENT_MODEL`（本機設為 sonnet）＞ 主對話模型」。`Explore` 與 `Plan` 沒傳 `model` 時沿用主對話模型，所以一定要傳。

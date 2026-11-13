@@ -8,14 +8,18 @@
 
 | 文件 | 職責與讀取時機 |
 |---|---|
-| [10-dispatch.md](10-dispatch.md) | 需要拆分任務、委派或獨立審查時的協作方式 |
+| [00-diagnosis.md](00-diagnosis.md) | 這套制度在防什麼：三大病灶、量測數字與制度補不了的洞 |
+| [10-dispatch.md](10-dispatch.md) | 派工觸發表、模型與 effort 對照表、回報合約、升降級路徑、誰來驗收 |
 | [20-judgment.md](20-judgment.md) | 授權、風險、完成與驗收標準的唯一責任檔 |
-| [30-templates.md](30-templates.md) | 派工時使用的目標、驗收與回報模板 |
-| [40-maintenance.md](40-maintenance.md) | 修改制度、全域指令及維護回復方式 |
+| [25-rubrics.md](25-rubrics.md) | 拿不準時的逐條判準：升級、完成、該不該問、換方法、品質底線、交接，各附正反例 |
+| [30-templates.md](30-templates.md) | 八份填空派工模板，含 Agent 參數、驗收條件與回報格式 |
+| [40-maintenance.md](40-maintenance.md) | 修改制度的變更分級、檢查、部署、教訓回寫與量測 |
+| [45-lessons.md](45-lessons.md) | 教訓收件匣：還沒畢業成規則的踩坑紀錄 |
 | [50-safety.md](50-safety.md) | 安全規範的唯一責任檔 |
 | [60-project-bootstrap.md](60-project-bootstrap.md) | 新專案配置、CI 與文件存放命名 |
 | [70-behavior-contract.md](70-behavior-contract.md) | 工作與溝通方式；需要契約細節時讀取 |
 | [80-engineering.md](80-engineering.md) | 工程設計、程式碼變更與交付格式 |
+| [90-letter.md](90-letter.md) | 給未來 session 的信：最重要的三件事、退化方式與未完成交接 |
 | [USER-GUIDE.md](USER-GUIDE.md) | 給使用者的日常操作、驗證與狀態判讀 |
 | [agent-runtime.md](../docs/reference/agent-runtime.md) | 官方工具載入與權限機制、平台維護參考 |
 
@@ -32,3 +36,4 @@
 - 2026-09-14 移除 `backups/` 目錄，歷史改查 Git；新增 `/ai-global evolve`（Opus 5，使用者授權）
 - 2026-09-15 標題去掉舊 repo 名 agent-governance（Fable 5.1，使用者授權）
 - 2026-10-02 工作契約改為按需查閱，與兩工具入口一致。
+- 2026-11-13 新增 00、25、45、90 四份制度檔並更新各檔職責說明（使用者授權）。

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only checks, Python 3.9+, standard library only.
 
-Require two routers, ten governance documents, root README, runtime reference,
+Require two routers, fourteen governance documents, root README, runtime reference,
 and the ai-global skill. Check links in those files and current governance/*.md,
 docs/reference/*.md and ai-global commands/*.md only; never recursively scan
 the repository.
@@ -26,9 +26,10 @@ except ImportError:
 
 
 GOVERNANCE_FILES = (
-    "10-dispatch.md", "20-judgment.md", "30-templates.md", "40-maintenance.md",
-    "50-safety.md", "60-project-bootstrap.md", "70-behavior-contract.md",
-    "80-engineering.md",
+    "00-diagnosis.md", "10-dispatch.md", "20-judgment.md", "25-rubrics.md",
+    "30-templates.md", "40-maintenance.md", "45-lessons.md", "50-safety.md",
+    "60-project-bootstrap.md", "70-behavior-contract.md", "80-engineering.md",
+    "90-letter.md",
 )
 ROUTERS = ("codex/AGENTS.md", "claude/CLAUDE.md")
 ROUTE_PREFIX = "~/.ai-global/governance/"
@@ -191,7 +192,7 @@ class Checks:
                 self.budget(name, text, GOVERNANCE_LINE_BUDGET)
             self.links(root / name, name, text)
         if not self.exit_code:
-            self.report("PASS", "文件內容與連結有效：兩個 router、十份必要治理文件、根 README、runtime、ai-global skill 與 commands，以及 governance 與 docs/reference 直層 Markdown")
+            self.report("PASS", "文件內容與連結有效：兩個 router、十四份必要治理文件、根 README、runtime、ai-global skill 與 commands，以及 governance 與 docs/reference 直層 Markdown")
         self.routers(documents)
         manifest = self.json_object(root / "manifest/settings.json")
         if manifest is not None:

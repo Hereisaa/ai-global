@@ -26,6 +26,18 @@
 
 來源：[Claude 記憶與載入官方說明](https://code.claude.com/docs/en/memory)。此處描述產品能力；本制度的記憶寫入授權仍依使用者明確要求。
 
+## Claude Code subagent 的模型與載入（2026-11-13 查證）
+
+以下由 subagent 查閱官方 sub-agents、model-config、memory、hooks 頁面後摘要，沒有逐字核對原文；與實際行為不符時以實際為準。
+
+- 模型的生效順序：`Agent` 工具呼叫時傳的 `model` ＞ agent 檔頭的 `model` ＞ 環境變數 `CLAUDE_CODE_SUBAGENT_MODEL` ＞ 主對話模型。`Agent` 的 `model` 參數只接受別名（本機當次工具列出 `haiku`、`sonnet`、`opus`、`fable`）。
+- `effort` 可用 `low`、`medium`、`high`、`xhigh`、`max`；`Agent` 呼叫時傳的 `effort` 蓋過檔頭。
+- 內建的 `Explore` 與 `Plan` 沒有指定時沿用主對話模型；`general-purpose` 沒有指定時用 `CLAUDE_CODE_SUBAGENT_MODEL`，沒設才用主對話模型。
+- 自訂 subagent 會載入使用者層與專案層的 CLAUDE.md；`Explore` 與 `Plan` 不載入。subagent 看不到主對話歷史，主對話的 auto-memory 也不載入 subagent。
+- `SessionStart` hook 以 exit 0 輸出的純文字會加入模型 context。`~/.claude/rules/` 支援依路徑條件載入的規則檔（本制度目前沒有使用）。
+
+來源：[Subagents](https://code.claude.com/docs/en/sub-agents)、[Model configuration](https://code.claude.com/docs/en/model-config)、[Memory](https://code.claude.com/docs/en/memory)、[Hooks](https://code.claude.com/docs/en/hooks)。
+
 ## 強制控制的範圍
 
 | 控制 | 能做什麼 | 不代表什麼 |
@@ -59,3 +71,4 @@ Astra 非同步安全監控可能在觸發行為之後才暫停，官方明言�
 
 ## 變更紀錄
 - 2026-09-06 建立；記錄官方載入與執行控制機制，將平台維護資訊與核心規則分開。
+- 2026-11-13 新增 Claude Code subagent 的模型優先序與載入行為（摘要查證，未逐字核對）。

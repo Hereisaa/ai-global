@@ -34,11 +34,12 @@
 
 ## 制度路由（符合情境就先讀對應檔，再動手）
 制度在 `~/.ai-global/governance/`；同一對話已載入且未變更不重讀，只讀相關段落，不遞迴載入引用。部署端的 `../` 參考以 `<repo>/governance/` 解析。路由缺失須回報；依賴缺失安全規則的操作先停，其他安全工作繼續。
-- 授權、風險、驗收、完成與受阻判斷 → `20-judgment.md`。
-- 需要委派或獨立審查 → `10-dispatch.md`；需要派工模板 → `30-templates.md`。
+- 授權、風險、驗收、完成與受阻判斷 → `20-judgment.md`；拿不準時的逐條判準與正反例 → `25-rubrics.md`。
+- 需要委派、選模型、升降級或獨立審查 → `10-dispatch.md`；需要派工模板 → `30-templates.md`。
 - 刪除、秘密、備份、不可逆／對外動作 → `50-safety.md`。
 - 程式開發 → `80-engineering.md`；新專案／納管／文件慣例 → `60-project-bootstrap.md`（只讀需要的段落）。
-- 修改制度或全域設定 → `40-maintenance.md`；溝通與工作契約細節 → `70-behavior-contract.md`；制度索引 → `README.md`。
+- 修改制度或全域設定、踩坑要記教訓 → `40-maintenance.md`，教訓收件匣是 `45-lessons.md`；溝通與工作契約細節 → `70-behavior-contract.md`；制度索引 → `README.md`。
+- 想知道規則在防什麼、制度會怎麼退化 → `00-diagnosis.md`、`90-letter.md`。
 
 ## 優先序（衝突時由高到低）
 1. 平台 system／developer 指令與工具權限。
