@@ -1,13 +1,13 @@
-# 10 — 模型調度守則（委派、選模、升降級、驗收）
+# 10 — 派工守則（委派、模型設定、重試、驗收）
 
 > 外部參考路徑：本檔的 `../` 連結以 ai-global clone 的 `governance/` 為基準；部署副本請先從 `~/.ai-global/.deploy-state.json` 取得 `source_repo` 再解析。只在任務需要時讀取，不遞迴載入。
 
-> 本檔管「工作怎麼分、派給誰、用哪個模型、失敗怎麼升級、誰來驗」。授權與風險分級以 [20-judgment.md](20-judgment.md) 為準，安全以 [50-safety.md](50-safety.md) 為準。每個數字門檻對應 [00-diagnosis.md](00-diagnosis.md) 的量測，不是隨手訂的。
+> 本檔管「工作怎麼分、派給誰、傳什麼模型參數、失敗怎麼重試、誰來驗」。授權與風險分級以 [20-judgment.md](20-judgment.md) 為準，安全以 [50-safety.md](50-safety.md) 為準。每個數字門檻對應 [00-diagnosis.md](00-diagnosis.md) 的量測，不是隨手訂的。
 > 讀者是主對話。你若是被派出的 subagent：以派工訊息為準，本檔只有第 4 節「回報合約」與你有關；安全、工程等其他制度檔仍照全域入口的路由適用。
 
 ## 1. 開始前先查能力（一次就好）
 
-看當次的工具清單，確認三件事：有沒有 `Agent` 工具、它的 `subagent_type` 有哪些、`model` 與 `effort` 參數接受哪些值。本檔的表格與當次實際工具不符時，以實際為準，並依 [40-maintenance.md](40-maintenance.md) 記一筆教訓。沒有 `Agent` 工具時跳到第 9 節。
+看當次的工具清單，確認兩件事：有沒有 `Agent` 工具、它的 `subagent_type` 有哪些。本檔與當次實際工具不符時（例如 `model` 不接受 `opus`、`effort` 不接受 `high`），以實際為準，告訴使用者，並依 [40-maintenance.md](40-maintenance.md) 記一筆教訓。沒有 `Agent` 工具時跳到第 9 節。
 
 ## 2. 觸發表：什麼時候派、派給誰
 
@@ -20,7 +20,7 @@
 | 查網頁、外部 API 文件、函式庫用法 | `general-purpose`；只讀一個已知網址且清單裡有 `web-fetch` 時用它 |
 | 寫或改程式，超過 2 個檔，或合計超過 50 行 | `coder` |
 | 長篇文件的撰寫或改寫，超過 2 個檔，或合計超過 50 行 | `general-purpose`，套 [30-templates.md](30-templates.md) 的實作模板 |
-| 同一種修改要套到 3 個以上的檔（改名、換 API、加欄位） | `coder`，做法見第 6 節「降級批次」 |
+| 同一種修改要套到 3 個以上的檔（改名、換 API、加欄位） | `coder`，做法見第 6 節「批次套用」 |
 | 版面、樣式、動畫、圖示的實作 | `designer` |
 | 同一任務要看的截圖或圖片超過 2 張（多個寬度、多個方案的比較都算） | `design-reviewer`：把「看圖並比較」整件事交給它，你只收文字結論 |
 | 根因不明、架構取捨、方案比較、需要第二意見 | `deep-reasoner` |
@@ -40,7 +40,7 @@
 
 反例二（儀式化）：使用者說「把 README 第 12 行的 teh 改成 the」。位置已知、1 個檔 1 行 → 自己改、自己讀回。為這種事派 `coder` 再派 `verifier` 是浪費。
 
-## 3. 派工三件套與模型對照表
+## 3. 派工三件套與模型設定
 
 ### 三件套（缺一件不送出）
 
@@ -52,32 +52,15 @@
 
 subagent 看不到你的對話，也看不到你的記憶（auto-memory）。記憶或對話裡與這次任務有關的使用者規則（命名、禁止寫的內容、測試指令、已做的決定），要貼進派工訊息的「已知資訊」欄；沒貼，它就不會遵守。
 
-### 模型與 effort 對照表（Claude Code）
+### 模型與 effort（Claude Code）
 
-2026-11-13 查證的環境事實：`Agent` 工具的 `model` 可傳 `haiku`、`sonnet`、`opus`、`fable`；`effort` 可傳 `low`、`medium`、`high`、`xhigh`、`max`。生效順序是「呼叫時傳的參數 ＞ agent 檔頭 ＞ 環境變數 `CLAUDE_CODE_SUBAGENT_MODEL`（本機設為 sonnet）＞ 主對話模型」。`Explore` 與 `Plan` 沒傳 `model` 時沿用主對話模型，所以一定要傳。
+派工一律傳 `model: "opus"`、`effort: "high"`。所有 `subagent_type` 都一樣：角色 agent（`coder`、`designer`、`code-reviewer`、`design-reviewer`、`verifier`、`deep-reasoner`）與內建 agent（`Explore`、`general-purpose` 等）都照傳，不依任務或角色另選。使用者當次點名別的模型或 effort 時，照使用者的。
 
-| 工作 | `subagent_type` | 傳 `model` | 傳 `effort` |
-|---|---|---|---|
-| 你寫得出要搜尋的確切字串或檔名樣式 | `Explore` | `haiku` | `low` |
-| 只能用描述的（例如「處理登入後導頁的程式」），或要追呼叫鏈 | `Explore` | `sonnet` | `low` |
-| 網頁研究、文件整理與撰寫、雜項多步驟 | `general-purpose` | `sonnet` | `medium` |
-| 實作、修 bug、重構、補測試 | `coder` | 不傳（檔頭 opus） | 不傳（檔頭 low） |
-| 照樣板的批次套用（第 6 節） | `coder` | `sonnet` | `low` |
-| 畫面與樣式實作 | `designer` | 不傳（檔頭 sonnet） | 不傳（檔頭 high） |
-| 程式邏輯審查 | `code-reviewer` | 不傳（檔頭 opus） | 不傳（檔頭 low） |
-| 畫面審查、看截圖 | `design-reviewer` | 不傳（檔頭 sonnet） | 不傳（檔頭 high） |
-| 驗收：讀回、實跑、逐條 PASS／FAIL | `verifier` | 不傳（檔頭 opus） | 不傳（檔頭 low） |
-| 根因、架構、第二意見、多答案評審 | `deep-reasoner` | 不傳（檔頭 opus） | 高風險時傳 `high`，其餘不傳 |
-
-使用規則：
-
-- 角色 agent（`coder`、`designer`、`code-reviewer`、`design-reviewer`、`verifier`、`deep-reasoner`）的模型與 effort 是使用者定在檔頭的。平常不傳參數。只有兩種情況要傳：第 6 節的升降級；以及驗收者檔頭的模型低於這次的執行者時（見本節最後一條）。
-- 內建 agent（`Explore`、`general-purpose`）每次都照表顯式傳 `model` 與 `effort`。
-- 不要自創表上沒有的組合。特別是：不要把 `Explore` 或 `general-purpose` 指定成 `opus`。內建 agent 最高升到 `sonnet`；還不夠就改派角色 agent（搜尋方向與分析 → `deep-reasoner`，實作 → `coder`）。
+- 每次都要顯式傳：內建 agent 沒傳時會落到環境變數或主對話的模型（生效順序見[執行環境參考](../docs/reference/agent-runtime.md)）。角色 agent 的檔頭也是 opus／high，只是漏傳時的保底。
+- 使用者點名執行者用別的模型時，驗收者用同一級或更高，不可更低（由低到高：haiku、sonnet、opus、fable）。
 - `Agent` 工具的 `description` 欄是必填，寫 3 到 5 個字的任務名稱即可。
-- `fable` 只用在第 6 節升級路徑的最後一階。先確認 `model` 選項裡有它；呼叫回報模型不可用時，直接走下一個選項，不重試。
-- 專案自己的 `.claude/agents/` 有同名 agent 時，以專案版為準。
-- 驗收者的模型檔次不得低於執行者（haiku ＜ sonnet ＜ opus ＜ fable）。驗收者檔頭的模型比執行者低時，派驗收要加傳 `model`，傳執行者那一級。例：`designer` 被升到 opus，派 `design-reviewer` 就傳 `model: "opus"`；`coder` 被升到 fable，派 `verifier` 就傳 `model: "fable"`。
+- 專案自己的 `.claude/agents/` 有同名 agent 時，以專案版為準；`model` 與 `effort` 仍照本節傳。
+- Codex 的模型由使用者在該工具自行設定。
 
 ## 4. 回報合約（貼進每則派工）
 
@@ -101,7 +84,7 @@ subagent 的回報只包含：
 - 兩個會改檔的 agent 不得同時改同一個檔。派工時各自列出「允許修改的檔案」，清單不可重疊；切不開就一個做完再派下一個。
 - subagent 只在最後跑一次自己範圍的檢查；全套測試由驗收階段統一跑一次。
 
-## 6. 升降級路徑
+## 6. 重試路徑
 
 ### 什麼算「失敗一次」
 
@@ -110,33 +93,32 @@ subagent 的回報只包含：
 兩個容易判錯的情況：
 
 - 回報缺證據：先用 `SendMessage` 向同一個 agent 要證據，這不算新的一次嘗試。它補得出來就不算失敗；補不出來，或你沒有 `SendMessage`，才算失敗一次。
-- 搜尋回報「沒找到」：這不是失敗，是一種答案。但執行者是 haiku 時，要改用 sonnet 再搜一次，兩次都沒找到才採信。
+- 搜尋回報「沒找到」：這不是失敗，是一種答案。
 
-### 升級（每件事最多三次嘗試：首次，加上最多兩輪重試）
+### 重試（每件事最多三次嘗試：首次，加上最多兩輪重試）
 
-| 第一次的執行者 | 第 1 次失敗後 | 第 2 次失敗後 | 第 3 次失敗後 |
-|---|---|---|---|
-| haiku | 直接改 sonnet 重派，不給 haiku 第二次機會 | 帶失敗軌跡升 opus | 停，走下方「三次都失敗」 |
-| sonnet | 補上缺的資訊或縮小範圍，sonnet 再派一次 | 帶失敗軌跡升 opus | 停 |
-| opus | 補資訊並把 effort 升一級（low → medium → high）再派 | `model` 選項有 `fable`：同角色傳 `model: "fable"` 並附失敗軌跡。沒有 `fable`：派 `deep-reasoner`（`effort: "high"`）附失敗軌跡只做診斷，拿到診斷後直接走下方「三次都失敗」 | 停 |
+| 第幾次失敗 | 下一步 |
+|---|---|
+| 第 1 次失敗後 | 依 [25-rubrics.md](25-rubrics.md) R1 分類失敗原因；補上缺的資訊、縮小範圍或換方法，帶失敗軌跡再派一次 |
+| 第 2 次失敗後 | 帶完整失敗軌跡再派一次，而且要補上新資訊、換方法或再縮小範圍，不可原樣重派。根因仍不明時，這一輪改派 `deep-reasoner` 附失敗軌跡只做診斷，拿到診斷後直接走下方「三次都失敗」 |
+| 第 3 次失敗後 | 停，走下方「三次都失敗」 |
 
-- 每一輪重試都必須改變至少一樣東西：模型、給的資訊、任務範圍或方法。什麼都沒變的重試不准送出。
-- 重試前先讀 [25-rubrics.md](25-rubrics.md) 的 R4。方向錯了，升級模型也沒用。
-- 「帶失敗軌跡」的意思是新派工必須附上：原派工 prompt、每次產出的位置、哪幾條驗收 FAIL 與證據、已經排除的假設。沒有軌跡，強模型會把同樣的錯再犯一次。模板在 [30-templates.md](30-templates.md)「升級派工」。
-- 升級方式：角色 agent 用同一個 `subagent_type` 加傳 `model` 或 `effort`。內建 agent 只能從 haiku 升到 sonnet；表中寫「升 opus」而執行者是內建 agent 時，改派角色 agent：搜尋方向與分析派 `deep-reasoner`，實作派 `coder`，它們的檔頭就是 opus。
+- 每一輪重試都必須改變至少一樣東西：給的資訊、任務範圍或方法。什麼都沒變的重試不准送出。
+- 重試前先讀 [25-rubrics.md](25-rubrics.md) 的 R4。方向錯了，同樣的做法再派幾次都沒用。
+- 「帶失敗軌跡」的意思是新派工必須附上：原派工 prompt、每次產出的位置、哪幾條驗收 FAIL 與證據、已經排除的假設。沒有軌跡，下一個 agent 會把同樣的錯再犯一次。模板在 [30-templates.md](30-templates.md)「重試派工」。
 
 三次都失敗時不准第四次。從第 1 項開始看，用第一個適用的：
 
 1. 失敗集中在一個可以單獨描述的小點（例如「只有時區轉換那個函式不對」）→ 把它拆成新的子任務重新派，新的子任務重新計數。
 2. 拆不出來，或拆過一次仍失敗 → 請使用者決定，附上三次嘗試的摘要與你的建議。這時可以一併提議外部第二意見（第 7 節）。
 
-### 降級批次（解出模式之後）
+### 批次套用（解出模式之後）
 
-強模型或你自己已經正確做完第一件，剩下同型的重複工作：
+你或某個 agent 已經正確做完第一件，剩下同型的重複工作：
 
 1. 把第一件寫成樣板：修改前後各一段範例、步驟、驗收指令。
-2. 用 `coder` 加 `model: "sonnet"`、`effort: "low"` 批次套用。只有修改可以寫成一句「把字串 A 換成字串 B」、不必看上下文決定時，才用 `haiku`。
-3. 派 `verifier` 抽驗：至少 2 件，且不少於總件數的一成。任何一件 FAIL：抽驗改成全數檢查；FAIL 的檔案算批次執行者失敗一次，照上方升級表重做。
+2. 用 `coder` 照樣板批次套用；`model` 與 `effort` 照第 3 節。
+3. 派 `verifier` 抽驗：至少 2 件，且不少於總件數的一成。任何一件 FAIL：抽驗改成全數檢查；FAIL 的檔案算批次執行者失敗一次，照上方重試表重做。
 
 ## 7. 驗證不自驗
 
@@ -184,3 +166,4 @@ subagent 的回報只包含：
 - 2026-09-14 外部參考按需從 source_repo 解析，避免部署端斷鏈與無關讀取（Codex，使用者授權）。
 - 2026-10-29 新增 Claude Code 角色分工：五個全域 agent 各自固定模型與 effort，雜項子代理走預設 sonnet（Opus 5.5，使用者指定）。
 - 2026-11-13 依 session 量測重寫（使用者授權）：恢復數字門檻的觸發表；新增模型與 effort 對照表、回報合約、三次嘗試的升降級路徑、fresh-context 驗收分級與 `verifier` 角色、主對話輸出紀律。量測依據見 00。
+- 2026-12-01 移除依角色選模型與 effort 的對照表及依模型升降級的路徑，派工一律 Opus、effort high（使用者指示）；第 6 節改名「重試路徑」，「降級批次」改名「批次套用」；第 2 次失敗後不可原樣重派；使用者點名執行者模型時，驗收者不可低於執行者。

@@ -1,12 +1,12 @@
 # 30 — 派工 prompt 模板
 
 > 用法：選一個模板，把每個 `【】` 換成實際內容；不適用的行整行刪掉，不要留空的 `【】`。送出前檢查三件套都在：目標與動機、驗收條件、回報格式。規則本身在 [10-dispatch.md](10-dispatch.md)，授權與風險在 [20-judgment.md](20-judgment.md)。
-> 每個模板上方的「Agent 參數」照抄到 `Agent` 工具的對應欄位。寫「不傳」的就不要傳，讓 agent 檔頭的設定生效。`description` 欄必填，寫 3 到 5 個字的任務名稱。
+> 每個模板上方的「Agent 參數」照抄到 `Agent` 工具的對應欄位。`model` 與 `effort` 一律是 `"opus"` 與 `"high"`（[10-dispatch.md](10-dispatch.md) 第 3 節）；使用者當次點名別的模型或 effort 時照使用者的。`description` 欄必填，寫 3 到 5 個字的任務名稱。
 > 模板裡的「長產物路徑」填當次 session 的 scratchpad 目錄或專案指定的位置；唯讀 agent 不能寫檔，這一行對它們刪掉。
 
 ## 1. 搜尋（找位置、盤點用法）
 
-Agent 參數：`subagent_type: "Explore"`；關鍵字定位傳 `model: "haiku"`，要理解語意傳 `model: "sonnet"`；`effort: "low"`。
+Agent 參數：`subagent_type: "Explore"`，`model: "opus"`，`effort: "high"`。
 
 ```text
 目標與動機：找出【要找的東西】，因為【接下來要用它決定或修改什麼】。
@@ -26,7 +26,7 @@ Agent 參數：`subagent_type: "Explore"`；關鍵字定位傳 `model: "haiku"`�
 
 ## 2. 實作（新功能、修 bug、補測試）
 
-Agent 參數：`subagent_type: "coder"`；`model` 與 `effort` 不傳。畫面與樣式改用 `subagent_type: "designer"`，同樣不傳。長篇文件的撰寫或改寫用 `subagent_type: "general-purpose"`，`model: "sonnet"`，`effort: "medium"`，並把驗收條件第 2、3 條換成文件的檢查（路徑與連結存在、沒有殘留佔位符）。
+Agent 參數：`subagent_type: "coder"`，`model: "opus"`，`effort: "high"`。畫面與樣式改用 `subagent_type: "designer"`；長篇文件的撰寫或改寫改用 `subagent_type: "general-purpose"`，並把驗收條件第 2、3 條換成文件的檢查（路徑與連結存在、沒有殘留佔位符）。`model` 與 `effort` 都一樣。
 
 ```text
 目標與動機：【要達成的行為】，因為【使用者的需求或要解決的問題】。
@@ -55,7 +55,7 @@ Agent 參數：`subagent_type: "coder"`；`model` 與 `effort` 不傳。畫面�
 
 ## 3. 重構（行為不變的結構調整）
 
-Agent 參數：`subagent_type: "coder"`；`model` 與 `effort` 不傳。
+Agent 參數：`subagent_type: "coder"`，`model: "opus"`，`effort: "high"`。
 
 ```text
 目標與動機：把【對象】重構成【目標結構】，因為【要解決的維護問題】。行為必須完全不變。
@@ -83,7 +83,7 @@ Agent 參數：`subagent_type: "coder"`；`model` 與 `effort` 不傳。
 
 ## 4. 研究（查網頁、比較方案、整理資料）
 
-Agent 參數：`subagent_type: "general-purpose"`，`model: "sonnet"`，`effort: "medium"`。只讀一個已知網址而且清單裡有 `web-fetch` 時改用它，不傳參數。
+Agent 參數：`subagent_type: "general-purpose"`，`model: "opus"`，`effort: "high"`。只讀一個已知網址而且清單裡有 `web-fetch` 時改用 `subagent_type: "web-fetch"`，`model` 與 `effort` 同上。
 
 ```text
 目標與動機：回答【問題】，因為要用它決定【哪個決策】。
@@ -104,13 +104,13 @@ Agent 參數：`subagent_type: "general-purpose"`，`model: "sonnet"`，`effort:
 
 ## 5. 審查與驗收
 
-Agent 參數依對象選一個，`model` 與 `effort` 都不傳：
+Agent 參數依對象選一個 `subagent_type`，一律加 `model: "opus"`，`effort: "high"`：
 
 - 逐條驗收、讀回檔案、實跑測試 → `subagent_type: "verifier"`
 - 讀 diff 找邏輯錯誤 → `subagent_type: "code-reviewer"`
 - 看畫面與截圖 → `subagent_type: "design-reviewer"`
 
-例外：這次的執行者被升級到比驗收者檔頭更高的模型時，加傳 `model`，傳執行者那一級（[10-dispatch.md](10-dispatch.md) 第 3 節最後一條）。
+使用者點名執行者用別的模型時，驗收者的 `model` 用同一級或更高（[10-dispatch.md](10-dispatch.md) 第 3 節）。
 
 只給下列內容。不要附實作過程、實作者的自評，或「應該沒問題」之類的話。
 
@@ -136,16 +136,16 @@ Agent 參數依對象選一個，`model` 與 `effort` 都不傳：
 - 500 字內；發現超過 10 項時只列最重要的 10 項，並寫明另有幾項。
 ```
 
-## 6. 升級派工（同一件事失敗後，換更強的模型）
+## 6. 重試派工（同一件事失敗後，帶失敗軌跡再派）
 
-Agent 參數：沿用原本的 `subagent_type`，依 [10-dispatch.md](10-dispatch.md) 第 6 節加傳更高一級的 `model` 或 `effort`。只做診斷時改用 `subagent_type: "deep-reasoner"`，`effort: "high"`。
+Agent 參數：沿用原本的 `subagent_type`，`model: "opus"`，`effort: "high"`。依 [10-dispatch.md](10-dispatch.md) 第 6 節只做診斷時，改用 `subagent_type: "deep-reasoner"`，`model` 與 `effort` 同上。
 
 ```text
-這是一次升級派工。同一件事已經失敗【1｜2】次，請先讀完失敗軌跡再動手。
+這是一次重試派工。同一件事已經失敗【1｜2】次，請先讀完失敗軌跡再動手。
 原始任務：【貼上原派工的目標、範圍、驗收條件】
 失敗軌跡：
-- 第 1 次：執行者【模型】。產出在【位置】。FAIL 的驗收條件：【第幾條】。證據：【錯誤訊息或關鍵輸出行】。
-- 第 2 次：改變了【補的資訊、縮的範圍或換的方法】。結果：【同上格式】。
+- 第 1 次：執行者【subagent_type】。產出在【位置】。FAIL 的驗收條件：【第幾條】。證據：【錯誤訊息或關鍵輸出行】。
+- 第 2 次：改變了【補的新資訊、縮的範圍或換的方法；不可原樣重派】。結果：【同上格式】。
 已經排除的假設：【例：不是快取問題，因為清掉快取後仍重現】
 尚未驗證的假設：【列出】
 這次的要求：
@@ -157,7 +157,7 @@ Agent 參數：沿用原本的 `subagent_type`，依 [10-dispatch.md](10-dispatc
 
 ## 7. 批次套用（照樣板做同型修改）
 
-Agent 參數：`subagent_type: "coder"`，`model: "sonnet"`，`effort: "low"`。簡單到可以逐字照抄的才傳 `model: "haiku"`。
+Agent 參數：`subagent_type: "coder"`，`model: "opus"`，`effort: "high"`。
 
 ```text
 目標與動機：把【修改的名稱】套用到下列檔案。第一件已經做完並驗收通過，請完全照樣板做。
@@ -177,7 +177,7 @@ Agent 參數：`subagent_type: "coder"`，`model: "sonnet"`，`effort: "low"`。
 
 ## 8. 第二意見與多答案評審（高風險判斷）
 
-第二意見：`subagent_type: "deep-reasoner"`，`effort: "high"`。只給題目，不給第一份答案。
+第二意見：`subagent_type: "deep-reasoner"`，`model: "opus"`，`effort: "high"`。只給題目，不給第一份答案。
 
 ```text
 目標與動機：對【決策題】給出你獨立的判斷，因為這是高風險決策，需要一份不受其他答案影響的意見。
@@ -209,3 +209,4 @@ Agent 參數：`subagent_type: "coder"`，`model: "sonnet"`，`effort: "low"`。
 - 2026-07-03 建檔（Fable 5）
 - 2026-09-06 精簡為三種可裁剪模板，移除硬編模型與字數限制，重大安全／資料缺陷納入驗收（Codex，使用者授權改良）
 - 2026-11-13 改為八份填空模板（搜尋、實作、重構、研究、審查與驗收、升級派工、批次套用、第二意見與評審），每份標明 Agent 參數、驗收條件與回報格式（使用者授權）。
+- 2026-12-01 各模板的 Agent 參數統一為 `model: "opus"`、`effort: "high"`，移除依任務選模型與驗收者跟隨執行者升級的例外；第 6 份由「升級派工」改為「重試派工」，第 7 份移除降級模型；驗收模板補「使用者點名執行者模型時，驗收者不可更低」（使用者指示）。

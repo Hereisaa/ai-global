@@ -2,7 +2,7 @@
 name: deep-reasoner
 description: 需要深度推理時使用：架構取捨、根因分析、跨模組影響評估、研究比較與方案設計。只產出分析與建議，不改檔。
 model: opus
-effort: medium
+effort: high
 disallowedTools: Edit, Write, NotebookEdit
 ---
 

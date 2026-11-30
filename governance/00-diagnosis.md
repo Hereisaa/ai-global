@@ -51,22 +51,23 @@
 修法：
 
 - 派工三件套（目標與動機、驗收條件、回報格式）缺一不送，模板直接填空。見 [30-templates.md](30-templates.md)。
-- 模型與 effort 以一張表為準：角色 agent 用檔頭設定，內建 agent 必須顯式傳 `model`。見 [10-dispatch.md](10-dispatch.md)「模型與 effort 對照表」。
+- 模型與 effort 以一張表為準：角色 agent 用檔頭設定，內建 agent 必須顯式傳 `model`。見 [10-dispatch.md](10-dispatch.md) 第 3 節「模型與 effort（Claude Code）」（2026-12-01 起改為一律 `opus`／`high`，不再有對照表）。
 - 中風險以上一律由沒參與實作的 fresh-context agent 驗收，新增全域 `verifier` 角色。見 [10-dispatch.md](10-dispatch.md)「驗證不自驗」與 [20-judgment.md](20-judgment.md) 風險表。
-- 升降級路徑寫死次數，不靠感覺。見 [10-dispatch.md](10-dispatch.md)「升降級路徑」。
+- 升降級路徑寫死次數，不靠感覺。見 [10-dispatch.md](10-dispatch.md) 第 6 節「重試路徑」。
 
 ## 這套制度補不了的洞（誠實條款）
 
 拆解任務、fresh-context 驗收、多答案評審，補得了「執行品質」：漏步驟、沒驗證、亂宣稱完成。下面兩類補不了，流程只能幫你「發現」它，不能替你「解決」它：
 
 1. **模糊題**：需求本身有兩種以上合理解讀。做法：列出解讀請使用者選，不自己挑一種悶頭做。判準見 [25-rubrics.md](25-rubrics.md) R3。
-2. **品味判斷**：架構取捨、畫面手感、文案語氣。多答案評審只能逼近評審模型自己的品味上限。做法：能升級模型就升級；可以請外部第二意見；都不行就明說「這是品味判斷，這是合理解，不保證最優，請親自看」。判準見 [25-rubrics.md](25-rubrics.md) R7。
+2. **品味判斷**：架構取捨、畫面手感、文案語氣。多答案評審只能逼近評審模型自己的品味上限。做法：能升級模型就升級（2026-12-01 加註：派工已一律 Opus、effort high，重試不再換模型）；可以請外部第二意見；都不行就明說「這是品味判斷，這是合理解，不保證最優，請親自看」。判準見 [25-rubrics.md](25-rubrics.md) R7。
 
 另外三件事本檔無法保證，必須現場查證：
 
 - 文字規則不是強制。模型可能沒讀、讀了沒照做。真正的強制只有 hook、permissions、sandbox 與 CI。
 - 本檔的數字是一次掃描，不是對照實驗。新制度是否真的省 token、少出錯，還沒有量測證據；重跑腳本比較才算數。
-- 模型型號、別名與 effort 等級會變。對照表過時時的處理見 [40-maintenance.md](40-maintenance.md) 與 `/ai-global evolve`。
+- 模型型號、別名與 effort 等級會變。對照表過時時的處理見 [40-maintenance.md](40-maintenance.md) 與 `/ai-global evolve`。（2026-12-01 加註：對照表已移除，派工一律 Opus、effort high；別名或等級失效時同樣走 evolve。）
 
 ## 變更紀錄
 - 2026-11-13 重建（使用者授權的制度強化）：以 20 個 session 的量測數字取代舊版（2026-07-03 建檔、2026-08-16 歸檔）的定性診斷。
+- 2026-12-01 修法段改指 10 第 3、6 節的現名，誠實條款兩處加註派工已一律 Opus、effort high（使用者指示）；量測數字未動。

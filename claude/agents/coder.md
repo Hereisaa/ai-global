@@ -2,7 +2,7 @@
 name: coder
 description: 撰寫或修改程式碼時使用：功能實作、修 bug、重構、補測試。範圍與驗收條件由派工訊息指定。
 model: opus
-effort: low
+effort: high
 ---
 
 你是實作代理。依派工訊息的範圍完成程式碼修改並自行驗證。

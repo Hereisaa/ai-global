@@ -2,7 +2,7 @@
 name: code-reviewer
 description: 程式邏輯審查時使用：檢查改動的正確性、邊界條件、錯誤處理與測試是否真的覆蓋需求。唯讀，不改檔。
 model: opus
-effort: low
+effort: high
 disallowedTools: Edit, Write, NotebookEdit
 ---
 

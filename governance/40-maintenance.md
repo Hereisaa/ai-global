@@ -25,7 +25,7 @@
 | A 直接改（低風險） | 錯字、斷掉的連結、已查證的路徑或指令名稱更正｜在 [45-lessons.md](45-lessons.md) 新增或更新教訓條目｜補一個不改變判定結果的例子｜更新 [執行環境參考](../docs/reference/agent-runtime.md) 中已查證的事實與核對日期 | 改 → 跑下方檢查 → 自己讀回 → commit → 部署 → 回報 |
 | B1 不改變規則的意思，但動到措辭或結構（中風險） | 合併重複規則｜改寫措辭｜調整路由表文字｜搬移段落 | A 的流程，並在 commit 前派 `verifier` 讀回：給它改動的 diff 範圍與 [治理驗收情境](../docs/reference/governance-evaluation.md) 中受影響的情境，確認意思沒變、沒有規則互相矛盾 |
 | B2 會改變規則的判定結果，但沒有放寬（高風險） | 把教訓畢業成規則｜新增 rubric、模板或觸發條件｜把門檻改得更嚴 | B1 的流程，再加 [10-dispatch.md](10-dispatch.md) 第 7 節的第二意見 |
-| C 先問使用者 | 放寬或刪除任何安全規則（[50-safety.md](50-safety.md)、入口的紅線）｜改授權邊界（[20-judgment.md](20-judgment.md) 第 1 節）｜改角色 agent 的 `model` 或 `effort`｜放寬或刪除任何數字門檻（觸發表、嘗試次數、字數與行數上限）｜改 router 的節結構，或改制度檔的檔名與編號｜改 `settings.json`、hook 掛載、permissions｜刪除教訓而不畢業｜push | 先提案四件事：現況、要改成什麼、證據（`harness_stats.py` 的數字或具體失敗案例）、風險。使用者同意後走 B2 的流程 |
+| C 先問使用者 | 放寬或刪除任何安全規則（[50-safety.md](50-safety.md)、入口的紅線）｜改授權邊界（[20-judgment.md](20-judgment.md) 第 1 節）｜改派工的 `model` 或 `effort`（[10-dispatch.md](10-dispatch.md) 第 3 節與角色檔頭）｜放寬或刪除任何數字門檻（觸發表、嘗試次數、字數與行數上限）｜改 router 的節結構，或改制度檔的檔名與編號｜改 `settings.json`、hook 掛載、permissions｜刪除教訓而不畢業｜push | 先提案四件事：現況、要改成什麼、證據（`harness_stats.py` 的數字或具體失敗案例）、風險。使用者同意後走 B2 的流程 |
 
 放寬或刪除數字門檻之所以列為 C：這套制度曾經把門檻改成「依判斷」，之後量測發現較弱的主模型幾乎不再派工（見 [00-diagnosis.md](00-diagnosis.md)）。覺得門檻太嚴時，拿量測數字提案，不直接改。
 
@@ -59,7 +59,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s setup -p 'test_*.py'
 - 外部變化（模型、工具、marketplace 改版）的核對走 `/ai-global evolve`：只產 `docs/reports/harness-review-<日期>.md` 與更新核對日期；`manifest/sources.json` 的 `last_checked` 超過 `stale_days` 時 checker 只列資訊；工具升級、能力異常或需求改變才核對相關來源。報告經使用者裁決後才進入本檔的修改流程。
 - 工具檢查不證明模型會遵守文字。治理改版另依 [治理驗收情境](../docs/reference/governance-evaluation.md) 做獨立讀回；各平台新對話實測才是行為測試，不能用讀回替代。
 - 精簡與長度預算：router 80 行、單份制度檔 300 行、[45-lessons.md](45-lessons.md) 150 行。超過就先精簡再新增。每個任務都要用的規則，一句話版本放 router，細節與例子放制度檔；只有特定情境才用的規則不放 router。精簡時必須保留：數字門檻、每條 rubric 至少一個正例與一個反例、變更紀錄。
-- 量測：制度維護開始與結束時各跑一次 `python3 setup/harness_stats.py --days 30`（唯讀，只輸出統計數字）。對照 [00-diagnosis.md](00-diagnosis.md) 的基準，看派工比例、主對話讀檔與看圖次數、派工含驗收條件的比例、內建 agent 被指定成 opus 的次數、開過制度檔的 session 比例。數字沒有改善的規則，代表文字沒有效果，要換做法（放進 router、改成模板欄位，或提案用 hook 強制）。
+- 量測：制度維護開始與結束時各跑一次 `python3 setup/harness_stats.py --days 30`（唯讀，只輸出統計數字）。對照 [00-diagnosis.md](00-diagnosis.md) 的基準，看派工比例、主對話讀檔與看圖次數、派工含驗收條件的比例、內建 agent 沒傳 `model` 的次數、開過制度檔的 session 比例。數字沒有改善的規則，代表文字沒有效果，要換做法（放進 router、改成模板欄位，或提案用 hook 強制）。
 - 保留既有變更紀錄，本次規則變動加一筆日期與摘要：制度檔寫在各檔末尾，兩個 router 的紀錄集中在 [docs/CHANGELOG.md](../docs/CHANGELOG.md)（router 每個 session 都會載入，不放歷史）。精確 diff 與回復依 Git；乾淨且已追蹤的檔案不用每次另製完整備份。
 
 ## 發布與跨機器同步
@@ -83,7 +83,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s setup -p 'test_*.py'
 | 教訓的性質 | 寫到哪裡 | 誰可以寫 |
 |---|---|---|
 | 只跟單一專案有關（指令怎麼跑、該專案的慣例與決策） | 該專案的 auto-memory，依平台的記憶格式。要改專案指令檔或專案文件時，需要使用者同意 | 主對話，而且這個 session 是實作或修復類。純問答或分析的 session、以及 subagent，只在回覆或回報裡列候選，不寫記憶 |
-| 跨專案、關於制度本身（規則沒擋住錯誤、規則寫錯、對照表過時、模板缺欄位） | 兩處都寫：最終回覆加一段「制度教訓候選」；並在當前專案的 auto-memory 存一個檔名以 `harness-lesson-` 開頭的記憶，內文用 [45-lessons.md](45-lessons.md) 的條目格式 | 同上。此時不改制度檔 |
+| 跨專案、關於制度本身（規則沒擋住錯誤、規則寫錯、參數規定過時、模板缺欄位） | 兩處都寫：最終回覆加一段「制度教訓候選」；並在當前專案的 auto-memory 存一個檔名以 `harness-lesson-` 開頭的記憶，內文用 [45-lessons.md](45-lessons.md) 的條目格式 | 同上。此時不改制度檔 |
 | 沒有 auto-memory 的工具（例如 Codex） | 只在最終回覆加「制度教訓候選」 | 主對話 |
 
 制度維護 session 不走上表：直接把教訓寫進 [45-lessons.md](45-lessons.md)，不另外寫記憶。
@@ -111,3 +111,4 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s setup -p 'test_*.py'
 
 - 2026-10-02 入口結構差異改為提示，工具前綴與路由仍需有效（Codex，使用者授權全面優化）。
 - 2026-11-13 新增制度維護的固定順序、變更分級（A 直接改、B1 派驗收、B2 加第二意見、C 先問）、教訓回寫與畢業流程、`harness_stats.py` 量測；router 預算由 60 調為 80 行（使用者授權）。
+- 2026-12-01 量測項目「內建 agent 被指定成 opus 的次數」改為「內建 agent 沒傳 `model` 的次數」，C 級條目改為「改派工的 `model` 或 `effort`」，教訓類型例子改為「參數規定過時」，因派工改為一律 Opus、effort high（使用者指示）。

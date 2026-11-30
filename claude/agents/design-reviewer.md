@@ -1,7 +1,7 @@
 ---
 name: design-reviewer
 description: 審美審查時使用：檢查畫面的視覺層級、對齊、留白、顏色與字級一致性、手機版面與設計規範符合度。唯讀，不改檔。
-model: sonnet
+model: opus
 effort: high
 disallowedTools: Edit, Write, NotebookEdit
 ---

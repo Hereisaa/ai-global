@@ -1,7 +1,7 @@
 ---
 name: designer
 description: 美工設計實作時使用：頁面版面、元件樣式、顏色、字級、間距、圖示、動畫與視覺細節的調整。
-model: sonnet
+model: opus
 effort: high
 ---
 

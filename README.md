@@ -75,7 +75,7 @@ ai-global/
 │   ├── README.md                     工作規則索引
 │   ├── USER-GUIDE.md                 給使用者的說明
 │   ├── 00-diagnosis.md               制度在防什麼：病灶與量測數字
-│   ├── 10-dispatch.md                派工觸發表、模型對照表、升降級與驗收
+│   ├── 10-dispatch.md                派工觸發表、模型設定、重試與驗收
 │   ├── 20-judgment.md                授權、風險與完成判斷
 │   ├── 25-rubrics.md                 拿不準時的逐條判準與正反例
 │   ├── 30-templates.md               填空式派工模板
@@ -264,7 +264,7 @@ python setup/govcheck.py [--local]
 python setup/harness_stats.py [--days N] [--projects-dir DIR]
 ```
 
-唯讀掃描 `~/.claude/projects/` 的 session 紀錄，只統計主對話：各主模型的派工比例、主對話用 Bash 讀檔與跑測試的次數、讀圖次數、派工 prompt 有寫驗收條件的比例、內建 agent 被指定成 opus 的次數、開過制度檔的 session 比例、壓縮次數與最大 context。不輸出任何 prompt、指令或檔案內容。基準數字與判讀方式在 [governance/00-diagnosis.md](governance/00-diagnosis.md)；制度維護前後各跑一次，數字沒改善的規則要換做法。這是行為的間接統計，不是對照實驗。
+唯讀掃描 `~/.claude/projects/` 的 session 紀錄，只統計主對話：各主模型的派工比例、主對話用 Bash 讀檔與跑測試的次數、讀圖次數、派工 prompt 有寫驗收條件的比例、內建 agent 被指定成 opus 與沒傳 `model` 的次數（派工改為一律 Opus、effort high 後，只有「沒傳 `model`」還代表違規）、開過制度檔的 session 比例、壓縮次數與最大 context。不輸出任何 prompt、指令或檔案內容。基準數字與判讀方式在 [governance/00-diagnosis.md](governance/00-diagnosis.md)；制度維護前後各跑一次，數字沒改善的規則要換做法。這是行為的間接統計，不是對照實驗。
 
 ### 模型行為評測（eval）
 

@@ -2,7 +2,7 @@
 name: verifier
 description: 驗收時使用：實作或文件完成後、宣稱完成前，以全新 context 逐條核對驗收條件，回報 PASS／FAIL／未驗證與證據。唯讀，不改檔。
 model: opus
-effort: low
+effort: high
 disallowedTools: Edit, Write, NotebookEdit
 ---
 
