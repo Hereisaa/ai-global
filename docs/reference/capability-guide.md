@@ -11,6 +11,7 @@ ai-global 管的是共用規則、設定部署和能力清單。日常開發先�
 | frontend 前端 | 網站、介面、動畫 | frontend-design、web-design-guidelines、ui-ux-pro-max、gsap-skills | 按任務挑選，不必整組開；設計指南有重疊，先選一套主用 |
 | research 研究 | 查本地 PDF、表格與文件知識庫 | kb-retriever | 有本地知識庫才開；純程式任務通常用不到 |
 | maintenance 維護 | 編寫 Claude hook、整理 CLAUDE.md | hookify、claude-md-management | 維護時開；不要再建一套與 ai-global 重複的制度 |
+| planning 規劃 | 動手前逐輪質詢計畫或設計，補齊未決定事項 | grill-me（手動 `/grill-me`）、grilling | 兩者成對安裝；grill-me 只轉呼叫 grilling |
 
 `group` 只是清單分類，不會整組切換。`default_enabled` 表示一般 align 是否自動補裝缺項；不代表當次已載入，也不會重設既有本機開關。舊版 manifest 未標 group 的項目以 core 顯示，保持相容。
 

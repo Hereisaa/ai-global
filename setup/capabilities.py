@@ -17,7 +17,7 @@ import unicodedata
 import uuid
 
 
-GROUPS = ("core", "frontend", "typescript", "research", "maintenance")
+GROUPS = ("core", "frontend", "typescript", "research", "maintenance", "planning")
 
 
 class ControlError(Exception):

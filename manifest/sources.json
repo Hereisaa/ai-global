@@ -102,6 +102,16 @@
       "last_seen": "063bee9；react-best-practices 未納入（候選）"
     },
     {
+      "id": "mattpocock-skills",
+      "url": "https://github.com/mattpocock/skills",
+      "watch": "grill-me／grilling 更新；grill-me 是否仍委派給 grilling",
+      "affects": [
+        "manifest/skills.json"
+      ],
+      "last_checked": "2026-12-03",
+      "last_seen": "main；grill-me 委派 grilling"
+    },
+    {
       "id": "claude-models-overview",
       "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
       "watch": "Claude 模型家族與定位（新家族、退役、各家族相對能力與成本）；新模型推出時重新檢查角色分工",

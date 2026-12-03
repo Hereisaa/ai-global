@@ -34,6 +34,28 @@
       "group": "frontend"
     },
     {
+      "name": "grilling",
+      "type": "skill",
+      "source": "github:mattpocock/skills",
+      "path": "skills/productivity/grilling",
+      "tool": "claude",
+      "id": "grilling",
+      "default_enabled": false,
+      "note": "interview-style stress test of a plan/design; grill-me delegates to it",
+      "group": "planning"
+    },
+    {
+      "name": "grill-me",
+      "type": "skill",
+      "source": "github:mattpocock/skills",
+      "path": "skills/productivity/grill-me",
+      "tool": "claude",
+      "id": "grill-me",
+      "default_enabled": false,
+      "note": "manual-only entry (disable-model-invocation); requires grilling",
+      "group": "planning"
+    },
+    {
       "name": "frontend-design",
       "type": "plugin",
       "source": "marketplace claude-plugins-official",
@@ -132,6 +154,28 @@
       "default_enabled": false,
       "note": "same content as the claude entry",
       "group": "frontend"
+    },
+    {
+      "name": "grilling",
+      "type": "skill",
+      "source": "github:mattpocock/skills",
+      "path": "skills/productivity/grilling",
+      "tool": "codex",
+      "id": ".codex/skills/grilling",
+      "default_enabled": false,
+      "note": "same content as the claude entry",
+      "group": "planning"
+    },
+    {
+      "name": "grill-me",
+      "type": "skill",
+      "source": "github:mattpocock/skills",
+      "path": "skills/productivity/grill-me",
+      "tool": "codex",
+      "id": ".codex/skills/grill-me",
+      "default_enabled": false,
+      "note": "same content as the claude entry",
+      "group": "planning"
     },
     {
       "name": "frontend-design",

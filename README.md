@@ -231,7 +231,7 @@ python setup/deploy.py [install | check]
 ### `capabilities.py`
 
 ```
-python setup/capabilities.py list    [--tool claude|codex] [--kind skill|plugin|command] [--group core|frontend|typescript|research|maintenance|local] [--id ID] [--json]
+python setup/capabilities.py list    [--tool claude|codex] [--kind skill|plugin|command] [--group core|frontend|typescript|research|maintenance|planning|local] [--id ID] [--json]
 python setup/capabilities.py manage  [--demo]
 python setup/capabilities.py enable  --tool claude|codex --kind skill|plugin|command --id ID
 python setup/capabilities.py disable --tool claude|codex --kind skill|plugin|command --id ID
@@ -297,10 +297,10 @@ python -m unittest discover -s setup -p 'test_*.py'
 
 | 工具 | 能力 |
 |---|---|
-| Claude | `kb-retriever`、`web-design-guidelines`、`frontend-design`、`ui-ux-pro-max`、`gsap-skills`、`typescript-lsp`、`context7`、`hookify`、`claude-md-management` |
-| Codex | `kb-retriever`、`web-design-guidelines`、`frontend-design`、`ui-ux-pro-max`、`gsap-skills`、`context7` |
+| Claude | `kb-retriever`、`web-design-guidelines`、`frontend-design`、`ui-ux-pro-max`、`gsap-skills`、`typescript-lsp`、`context7`、`hookify`、`claude-md-management`、`grill-me`、`grilling` |
+| Codex | `kb-retriever`、`web-design-guidelines`、`frontend-design`、`ui-ux-pro-max`、`gsap-skills`、`context7`、`grill-me`、`grilling` |
 
-基本預設只有維護入口與 context7。其餘按 frontend、typescript、research、maintenance 分組選配；`default_enabled` 表示新環境是否自動補裝，不覆蓋已安裝能力的本機開關。一般 `align` 不裝選配，可用 `--only ID` 指定。詳見[能力選配與工作環境指南](docs/reference/capability-guide.md)。
+基本預設只有維護入口與 context7。其餘按 frontend、typescript、research、maintenance、planning 分組選配；`default_enabled` 表示新環境是否自動補裝，不覆蓋已安裝能力的本機開關。一般 `align` 不裝選配，可用 `--only ID` 指定。詳見[能力選配與工作環境指南](docs/reference/capability-guide.md)。
 
 正本是 `manifest/skills.json`。`typescript-lsp` 另需 `npm install -g typescript-language-server typescript`。
 
